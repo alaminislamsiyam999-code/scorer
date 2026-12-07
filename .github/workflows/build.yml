@@ -169,7 +169,7 @@ jobs:
             override fun onAuthSuccess() {}
           }
           EOF
-          sed -i "/com.android.tools.build:gradle/a\        classpath 'org.jetbrains.kotlin:kotlin-gradle-plugin:2.0.21'" android/build.gradle
+          sed -i "/com.android.tools.build:gradle/a\        classpath 'org.jetbrains.kotlin:kotlin-gradle-plugin:2.3.21'" android/build.gradle
           sed -i "s|mavenCentral()|mavenCentral()\n        maven { url 'https://jitpack.io' }|g" android/build.gradle
           sed -i "/apply plugin: 'com.android.application'/a apply plugin: 'kotlin-android'" android/app/build.gradle
           sed -i "0,/^dependencies {/s//dependencies {\n    implementation 'com.github.pedroSG94.RootEncoder:library:2.8.2'/" android/app/build.gradle
