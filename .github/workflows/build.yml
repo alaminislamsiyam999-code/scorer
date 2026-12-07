@@ -172,7 +172,7 @@ jobs:
           sed -i "/com.android.tools.build:gradle/a\        classpath 'org.jetbrains.kotlin:kotlin-gradle-plugin:2.3.21'" android/build.gradle
           sed -i "s|mavenCentral()|mavenCentral()\n        maven { url 'https://jitpack.io' }|g" android/build.gradle
           sed -i "/apply plugin: 'com.android.application'/a apply plugin: 'kotlin-android'" android/app/build.gradle
-          sed -i "0,/^dependencies {/s//dependencies {\n    implementation 'com.github.pedroSG94.RootEncoder:library:2.8.0'/" android/app/build.gradle
+          sed -i "0,/^dependencies {/s//dependencies {\n    implementation 'com.github.pedroSG94.RootEncoder:library:2.7.2'/" android/app/build.gradle
       - name: Add camera and microphone permissions
         run: |
           sed -i 's|<application|<uses-permission android:name="android.permission.CAMERA" /><uses-permission android:name="android.permission.RECORD_AUDIO" /><uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" /><application|' android/app/src/main/AndroidManifest.xml
