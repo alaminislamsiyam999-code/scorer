@@ -176,6 +176,11 @@ jobs:
       - name: Add camera and microphone permissions
         run: |
           sed -i 's|<application|<uses-permission android:name="android.permission.CAMERA" /><uses-permission android:name="android.permission.RECORD_AUDIO" /><uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" /><application|' android/app/src/main/AndroidManifest.xml
+      - name: Raise SDK and Gradle versions
+        run: |
+          sed -i "s/gradle-8.2.1/gradle-8.9/" android/gradle/wrapper/gradle-wrapper.properties
+          sed -i "s/com.android.tools.build:gradle:[0-9.]*/com.android.tools.build:gradle:8.7.3/" android/build.gradle
+          sed -i "s/compileSdkVersion = 34/compileSdkVersion = 35/" android/variables.gradle
       - name: Build debug APK
         run: cd android && ./gradlew assembleDebug
       - uses: actions/upload-artifact@v4
