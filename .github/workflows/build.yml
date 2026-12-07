@@ -23,164 +23,50 @@ jobs:
           npx cap init "Scorer" com.example.scorer --web-dir www
           npx cap add android
           npx cap sync android
-      - name: Native live engine
+      - name: Enable camera/mic access for the WebView (app uses plain getUserMedia, no native plugin needed)
         run: |
           D=android/app/src/main/java/com/example/scorer
           cat > $D/MainActivity.java <<'EOF'
           package com.example.scorer;
+          import android.Manifest;
+          import android.content.pm.PackageManager;
           import android.os.Bundle;
+          import android.webkit.PermissionRequest;
+          import android.webkit.WebChromeClient;
+          import androidx.core.app.ActivityCompat;
+          import androidx.core.content.ContextCompat;
           import com.getcapacitor.BridgeActivity;
           public class MainActivity extends BridgeActivity {
             @Override
-            public void onCreate(Bundle b) {
-              registerPlugin(LiveStreamPlugin.class);
-              super.onCreate(b);
+            public void onCreate(Bundle savedInstanceState) {
+              super.onCreate(savedInstanceState);
+              getBridge().getWebView().setWebChromeClient(new WebChromeClient() {
+                @Override
+                public void onPermissionRequest(final PermissionRequest request) {
+                  runOnUiThread(new Runnable() {
+                    @Override
+                    public void run() {
+                      request.grant(request.getResources());
+                    }
+                  });
+                }
+              });
+              String[] perms = {Manifest.permission.CAMERA, Manifest.permission.RECORD_AUDIO};
+              boolean needed = false;
+              for (String p : perms) {
+                if (ContextCompat.checkSelfPermission(this, p) != PackageManager.PERMISSION_GRANTED) {
+                  needed = true;
+                }
+              }
+              if (needed) {
+                ActivityCompat.requestPermissions(this, perms, 100);
+              }
             }
           }
           EOF
-          cat > $D/LiveStreamPlugin.kt <<'EOF'
-          package com.example.scorer
-
-          import android.Manifest
-          import android.content.pm.ActivityInfo
-          import android.content.pm.PackageManager
-          import android.graphics.Color
-          import android.view.SurfaceHolder
-          import android.view.View
-          import android.view.ViewGroup
-          import androidx.core.app.ActivityCompat
-          import androidx.core.content.ContextCompat
-          import com.getcapacitor.JSObject
-          import com.getcapacitor.Plugin
-          import com.getcapacitor.PluginCall
-          import com.getcapacitor.PluginMethod
-          import com.getcapacitor.annotation.CapacitorPlugin
-          import com.pedro.common.ConnectChecker
-          import com.pedro.library.rtmp.RtmpStream
-          import com.pedro.library.view.OpenGlView
-
-          @CapacitorPlugin(name = "LiveStream")
-          class LiveStreamPlugin : Plugin(), ConnectChecker {
-            private var stream: RtmpStream? = null
-            private var glView: OpenGlView? = null
-            private var ready = false
-
-            private fun ev(s: String, m: String = "") {
-              val o = JSObject()
-              o.put("state", s)
-              o.put("msg", m)
-              notifyListeners("live", o)
-            }
-
-            @PluginMethod
-            fun startPreview(call: PluginCall) {
-              val a = activity
-              val need = arrayOf(Manifest.permission.CAMERA, Manifest.permission.RECORD_AUDIO)
-                .filter { ContextCompat.checkSelfPermission(a, it) != PackageManager.PERMISSION_GRANTED }
-              if (need.isNotEmpty()) {
-                ActivityCompat.requestPermissions(a, need.toTypedArray(), 77)
-                call.reject("permission")
-                return
-              }
-              a.runOnUiThread {
-                try {
-                  a.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
-                  if (glView == null) {
-                    val v = OpenGlView(a)
-                    (bridge.webView.parent as ViewGroup).addView(v, 0, ViewGroup.LayoutParams(-1, -1))
-                    bridge.webView.setBackgroundColor(Color.TRANSPARENT)
-                    val s = RtmpStream(a, this)
-                    s.getGlInterface().autoHandleOrientation = true
-                    ready = s.prepareVideo(1280, 720, 3000 * 1000) && s.prepareAudio(44100, true, 128 * 1000)
-                    v.holder.addCallback(object : SurfaceHolder.Callback {
-                      override fun surfaceCreated(h: SurfaceHolder) {}
-                      override fun surfaceChanged(h: SurfaceHolder, f: Int, w: Int, ht: Int) {
-                        s.getGlInterface().setPreviewResolution(w, ht)
-                        if (!s.isOnPreview) s.startPreview(v)
-                      }
-                      override fun surfaceDestroyed(h: SurfaceHolder) {
-                        if (s.isOnPreview) s.stopPreview()
-                      }
-                    })
-                    stream = s
-                    glView = v
-                  }
-                  glView!!.visibility = View.VISIBLE
-                  call.resolve()
-                } catch (e: Exception) {
-                  call.reject(e.message ?: "error")
-                }
-              }
-            }
-
-            @PluginMethod
-            fun stopPreview(call: PluginCall) {
-              activity.runOnUiThread {
-                stream?.let { if (it.isStreaming) it.stopStream() }
-                glView?.visibility = View.GONE
-                activity.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
-                call.resolve()
-              }
-            }
-
-            @PluginMethod
-            fun startStream(call: PluginCall) {
-              val url = call.getString("url")
-              val s = stream
-              if (url == null || s == null || !ready) {
-                call.reject("not ready")
-                return
-              }
-              activity.runOnUiThread {
-                try {
-                  if (!s.isStreaming) s.startStream(url)
-                  call.resolve()
-                } catch (e: Exception) {
-                  call.reject(e.message ?: "error")
-                }
-              }
-            }
-
-            @PluginMethod
-            fun stopStream(call: PluginCall) {
-              activity.runOnUiThread {
-                stream?.let { if (it.isStreaming) it.stopStream() }
-                call.resolve()
-              }
-            }
-
-            @PluginMethod
-            fun switchCamera(call: PluginCall) {
-              activity.runOnUiThread {
-                stream?.switchCamera()
-                call.resolve()
-              }
-            }
-
-            override fun onConnectionStarted(url: String) { ev("connecting") }
-            override fun onConnectionSuccess() { ev("live") }
-            override fun onConnectionFailed(reason: String) {
-              activity.runOnUiThread { stream?.let { if (it.isStreaming) it.stopStream() } }
-              ev("failed", reason)
-            }
-            override fun onNewBitrate(bitrate: Long) {}
-            override fun onDisconnect() { ev("stopped") }
-            override fun onAuthError() { ev("failed", "auth") }
-            override fun onAuthSuccess() {}
-          }
-          EOF
-          sed -i "/com.android.tools.build:gradle/a\        classpath 'org.jetbrains.kotlin:kotlin-gradle-plugin:2.3.21'" android/build.gradle
-          sed -i "s|mavenCentral()|mavenCentral()\n        maven { url 'https://jitpack.io' }|g" android/build.gradle
-          sed -i "/apply plugin: 'com.android.application'/a apply plugin: 'kotlin-android'" android/app/build.gradle
-          sed -i "0,/^dependencies {/s//dependencies {\n    implementation 'com.github.pedroSG94.RootEncoder:library:2.7.2'/" android/app/build.gradle
       - name: Add camera and microphone permissions
         run: |
           sed -i 's|<application|<uses-permission android:name="android.permission.CAMERA" /><uses-permission android:name="android.permission.RECORD_AUDIO" /><uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" /><application|' android/app/src/main/AndroidManifest.xml
-      - name: Raise SDK and Gradle versions
-        run: |
-          sed -i "s/gradle-8.2.1/gradle-8.9/" android/gradle/wrapper/gradle-wrapper.properties
-          sed -i "s/com.android.tools.build:gradle:[0-9.]*/com.android.tools.build:gradle:8.7.3/" android/build.gradle
-          sed -i "s/compileSdkVersion = 34/compileSdkVersion = 35/" android/variables.gradle
       - name: Route Maven Central downloads through Google's mirror (avoids 429 rate limits)
         run: |
           mkdir -p ~/.gradle/init.d
