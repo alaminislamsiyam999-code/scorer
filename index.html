@@ -101,7 +101,7 @@ body[data-mode=off] [data-a=cam],body[data-mode=off] [data-a=live],body[data-mod
 .bdg{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;font:700 22px 'Barlow Condensed';font-style:normal;color:#06120b}.b0{background:var(--g)}.b1{background:var(--gold)}
 .mid .sc{font:700 54px/1 'Barlow Condensed'}.mid .sc em{color:var(--mu);font-style:normal;margin:0 6px}
 .pill{display:inline-flex;align-items:center;gap:6px;margin-top:4px;padding:3px 12px;border-radius:14px;background:var(--s);font-size:13px;color:var(--mu)}.pill b{font:700 20px 'Barlow Condensed';color:var(--tx)}
-.pill.lv::before{content:'';width:8px;height:8px;border-radius:50%;background:var(--red);animation:bl 1.2s infinite}
+.pill.run::before{content:'';width:8px;height:8px;border-radius:50%;background:var(--red);animation:bl 1.2s infinite}
 @keyframes bl{50%{opacity:.25}}
 .pill[data-a]{cursor:pointer}
 .mid small{display:block;color:var(--mu);margin-top:2px;font-size:12px}
@@ -126,6 +126,7 @@ body[data-mode=off] [data-a=cam],body[data-mode=off] [data-a=live],body[data-mod
 #cam.bc #bh{display:block;position:absolute;z-index:3;left:8px;bottom:calc(8px + env(safe-area-inset-bottom,0px));width:40px;min-height:40px;border-radius:20px;opacity:.3;padding:0;font-size:16px}
 #cam.bc #cp.show~#bh{opacity:.9}
 @media(prefers-reduced-motion:reduce){#cam.bc #cp{transition:none}}
+#bx{position:absolute;z-index:3;left:8px;top:38%;min-height:44px;padding:0 14px;border-radius:22px;background:rgba(0,0,0,.55);color:#fff;font-size:14px}
 </style></head><body>
 <div id="app"><div id="tb"><button id="tm" data-a="drawer" aria-label="সেটিংস">⚙</button><b id="tt2"></b><span id="tp"></span></div><div id="hd"></div><div id="bd"></div><div id="nv"></div></div>
 <div id="cam"></div><div id="dr"><div class="bk" data-a="drclose"></div><div id="dp"></div></div><div id="sh"><div id="sc"></div></div><div id="tt"></div>
@@ -382,7 +383,7 @@ function fbar(g,w,h){
  g.textAlign='left'}
 async function camStart(){
  const c=$('#cam'),k=(a,t,b,v)=>`<button class='${a}' data-a='${b}' data-v='${v}'>${t}</button>`;
- if(!c.firstChild||c.dataset.sp!=SPORT){c.dataset.sp=SPORT;c.innerHTML=`<canvas id='cv'></canvas><div id='cm'></div><div id='cp'><div id='ct'><button data-a='camx'>✕</button><button data-a='flip'>🔄</button><button id='bs' data-a='bcsw'>📡 ভিউ</button><button id='gb' data-a='golive'>🌐 লাইভ</button><button id='rb' data-a='rec'>⏺ রেকর্ড</button></div><div id='cb' class='keys'>${camPad(k)}</div></div><button id='bh' data-a='bchandle' aria-label='স্কোর বাটন'>▲</button>`}
+ if(!c.firstChild||c.dataset.sp!=SPORT){c.dataset.sp=SPORT;c.innerHTML=`<canvas id='cv'></canvas><div id='cm'></div><button id='bx' data-a='camx'>← ব্যাক</button><div id='cp'><div id='ct'><button data-a='camx'>✕</button><button data-a='flip'>🔄</button><button id='bs' data-a='bcsw'>📡 ভিউ</button><button id='gb' data-a='golive'>🌐 লাইভ</button><button id='rb' data-a='rec'>⏺ রেকর্ড</button></div><div id='cb' class='keys'>${camPad(k)}</div></div><button id='bh' data-a='bchandle' aria-label='স্কোর বাটন'>▲</button>`}
  cancelAnimationFrame(raf);
  if(stream)stream.getTracks().forEach(t=>t.stop());
  vid=vid||Object.assign(document.createElement('video'),{muted:true,playsInline:true});
@@ -438,7 +439,7 @@ const fsr=t=>{const L=sorted().map(x=>x[0]).filter(e=>((e.k=='g'||e.k=='p')&&e.t
 const ini=t=>esc((F.tn[t]||'?').trim().charAt(0).toUpperCase());
 const SZ=()=>F.sz||11;
 const selIn=o=>{const k=`value='${SZ()}'`;return o.replace(k,k+' selected')};
-const fhead=()=>{const s=fsc(),ft=F.ph==4;return `<div class='fh'><div class='tmc'><i class='bdg b0'>${ini(0)}</i><span>${esc(F.tn[0])}</span></div><div class='mid'><div class='sc'>${s[0]}<em>:</em>${s[1]}</div><div class='pill ${F.run?'lv':''}' data-a='fclkset' role='button' title='সময় ঠিক করুন'>${ft?'ফুল টাইম · ':''}<b id='fclk'>${fclk()}</b></div><small>${ft?'':PH[F.ph]}</small></div><div class='tmc'><i class='bdg b1'>${ini(1)}</i><span>${esc(F.tn[1])}</span></div></div>`};
+const fhead=()=>{const s=fsc(),ft=F.ph==4;return `<div class='fh'><div class='tmc'><i class='bdg b0'>${ini(0)}</i><span>${esc(F.tn[0])}</span></div><div class='mid'><div class='sc'>${s[0]}<em>:</em>${s[1]}</div><div class='pill ${F.run?'run':''}' data-a='fclkset' role='button' title='সময় ঠিক করুন'>${ft?'ফুল টাইম · ':''}<b id='fclk'>${fclk()}</b></div><small>${ft?'':PH[F.ph]}</small></div><div class='tmc'><i class='bdg b1'>${ini(1)}</i><span>${esc(F.tn[1])}</span></div></div>`};
 function welcome(){sheet('স্বাগতম! মোড বাছাই করুন',`<p class='note'>শুরুতেই একবার বাছুন। পরে ⚙ সেটিংস থেকে বদলানো যাবে।</p><button class='pk' style='height:auto;padding:14px' data-a='mode' data-v='0'>✈️ <b>বেসিক মোড (অফলাইন)</b><br><small style='float:none;line-height:1.4'>শুধু স্কোরিং। ইন্টারনেট বা ডাটা লাগে না।</small></button><button class='pk' style='height:auto;padding:14px' data-a='mode' data-v='1'>📶 <b>অনলাইন মোড (লাইভ)</b><br><small style='float:none;line-height:1.4'>ক্যামেরা, লাইভ স্ট্রিম ও রেকর্ডিং। ডাটা খরচ হবে।</small></button>`,1)}
 const modeSeg=()=>`<label>মোড</label><div class='seg'><button class='${ONLINE?'':'on'}' data-a='mode' data-v='0'>✈️ বেসিক</button><button class='${ONLINE?'on':''}' data-a='mode' data-v='1'>📶 অনলাইন</button></div>`;
 function topbar(){document.body.dataset.mode=ONLINE?'on':'off';$('#tt2').textContent=SPORT=='f'?'⚽ ফুটবল স্কোরার':'🏏 ক্রিকেট স্কোরার';const p=$('#tp');p.textContent=ONLINE?'● অনলাইন':'বেসিক';p.className=ONLINE?'on':''}
