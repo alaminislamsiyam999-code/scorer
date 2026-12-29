@@ -260,7 +260,7 @@ function card(){
 function menu(){
  return`<div class="pad"><h2>মেনু</h2><div class="mn">
  <button data-a="copy">📋 স্কোর সামারি কপি</button><button data-a="wa">💬 WhatsApp-এ শেয়ার</button>
- <button data-a="cam">🎥 ক্যামেরা লাইভ মোড (ভিডিও + স্কোর)</button><button data-a="live">📡 লাইভ স্ট্রিম মোড (Facebook / YouTube)</button><button data-a="livehelp">❓ লাইভ কীভাবে করবেন</button><button data-a="tutorial">▶️ টিউটোরিয়াল ভিডিও</button>
+ <button data-a="cam">🎥 ক্যামেরা লাইভ মোড (ভিডিও + স্কোর)</button><button data-a="live">📡 লাইভ স্ট্রিম মোড (Facebook / YouTube)</button><button data-a="livehelp">❓ লাইভ কীভাবে করবেন</button><button data-a="tutorial">▶️ টিউটোরিয়াল ভিডিও</button><button data-a="tutorial2">▶️ দুই ফোন টিউটোরিয়াল</button>
  <button data-a="sport" data-v="f">⚽ ফুটবল স্কোরার খুলুন</button><button data-a="mode">${ONLINE?'📶 অনলাইন মোড চালু (বেসিকে যান)':'✈️ বেসিক মোড (অনলাইন মোডে যান)'}</button><button data-a="editnames">✏️ টিম ও প্লেয়ারের নাম এডিট</button>
  <button data-a="photos">📷 প্লেয়ারের ছবি</button><button data-a="designs">🎨 লাইভ পর্দার ডিজাইন</button>
  <button data-a="editscore">🛠 স্কোর সংশোধন (ম্যানুয়াল)</button>
@@ -352,6 +352,7 @@ function act(a,d){
  case'whipset':whipSheet();break;
  case'whipsave':LS('whip',$('#wu').value.trim());LS('whiptok',$('#wt').value.trim());closeSh();toast('সেভ হয়েছে');break;
  case'tutorial':$('#dr').classList.remove('o');sheet('▶️ লাইভ করার টিউটোরিয়াল',`<video src='tutorial.mp4' controls playsinline preload='metadata' style='width:100%;border-radius:12px;background:#000'></video><button class='go' data-a='close'>বন্ধ করুন</button>`);break;
+  case'tutorial2':$('#dr').classList.remove('o');sheet('▶️ দুই ফোনে ব্যবহারের টিউটোরিয়াল',`<video src='tutorial-two.mp4' controls playsinline preload='metadata' style='width:100%;border-radius:12px;background:#000'></video><button class='go' data-a='close'>বন্ধ করুন</button>`);break;
   case'livehelp':liveGuide('y');break;
  case'lg':liveGuide(d.v);break;
  case'cpy':copyTxt(d.v);break;
