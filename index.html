@@ -133,6 +133,8 @@ body[data-mode=off] [data-a=golive],body[data-mode=off] [data-a=live],body[data-
 #rp{position:absolute;z-index:3;left:8px;top:calc(38% + 54px);min-height:44px;padding:0 14px;border-radius:22px;background:rgba(0,0,0,.55);color:#fff;font-size:14px}
 #rp.hot{background:var(--gold);color:#1b1608;font-weight:700}
 #dz{position:absolute;z-index:3;left:8px;top:calc(38% + 108px);min-height:44px;padding:0 14px;border-radius:22px;background:rgba(0,0,0,.55);color:#fff;font-size:14px}
+#bx,#rp,#dz{position:absolute;z-index:3;top:calc(8px + env(safe-area-inset-top,0px));bottom:auto;right:auto;height:38px;min-height:38px;width:auto;margin:0;padding:0 10px;border-radius:19px;font-size:13px;white-space:nowrap}
+#bx{left:8px}#rp{left:90px}#dz{left:auto;right:8px;top:calc(52px + env(safe-area-inset-top,0px))}
 </style><link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
 </head><body>
@@ -258,7 +260,7 @@ function card(){
 function menu(){
  return`<div class="pad"><h2>মেনু</h2><div class="mn">
  <button data-a="copy">📋 স্কোর সামারি কপি</button><button data-a="wa">💬 WhatsApp-এ শেয়ার</button>
- <button data-a="cam">🎥 ক্যামেরা লাইভ মোড (ভিডিও + স্কোর)</button><button data-a="live">📡 লাইভ স্ট্রিম মোড (Facebook / YouTube)</button><button data-a="livehelp">❓ লাইভ কীভাবে করবেন</button>
+ <button data-a="cam">🎥 ক্যামেরা লাইভ মোড (ভিডিও + স্কোর)</button><button data-a="live">📡 লাইভ স্ট্রিম মোড (Facebook / YouTube)</button><button data-a="livehelp">❓ লাইভ কীভাবে করবেন</button><button data-a="tutorial">▶️ টিউটোরিয়াল ভিডিও</button>
  <button data-a="sport" data-v="f">⚽ ফুটবল স্কোরার খুলুন</button><button data-a="mode">${ONLINE?'📶 অনলাইন মোড চালু (বেসিকে যান)':'✈️ বেসিক মোড (অনলাইন মোডে যান)'}</button><button data-a="editnames">✏️ টিম ও প্লেয়ারের নাম এডিট</button>
  <button data-a="photos">📷 প্লেয়ারের ছবি</button><button data-a="designs">🎨 লাইভ পর্দার ডিজাইন</button>
  <button data-a="editscore">🛠 স্কোর সংশোধন (ম্যানুয়াল)</button>
@@ -349,7 +351,8 @@ function act(a,d){
  case'whipgo':goLive();break;
  case'whipset':whipSheet();break;
  case'whipsave':LS('whip',$('#wu').value.trim());LS('whiptok',$('#wt').value.trim());closeSh();toast('সেভ হয়েছে');break;
- case'livehelp':liveGuide('y');break;
+ case'tutorial':$('#dr').classList.remove('o');sheet('▶️ লাইভ করার টিউটোরিয়াল',`<video src='tutorial.mp4' controls playsinline preload='metadata' style='width:100%;border-radius:12px;background:#000'></video><button class='go' data-a='close'>বন্ধ করুন</button>`);break;
+  case'livehelp':liveGuide('y');break;
  case'lg':liveGuide(d.v);break;
  case'cpy':copyTxt(d.v);break;
  case'bcsw':bcToggle(!$('#cam').classList.contains('bc'));break;
@@ -416,6 +419,28 @@ function fbar(g,w,h,T=FT[LS('foot_design')]||FT.dark){
  else{box(T.a,24,24,150,54);tx(F.tn[0],99,61,'#fff',28,136);box(T.b,174,24,110,54);tx(sc[0]+' - '+sc[1],229,63,T.tb,36,100);box(T.a,284,24,150,54);tx(F.tn[1],359,61,'#fff',28,136);
   box(T.c,174,80,110,34);tx(fclk(),229,105,T.c=='#ffffff'||T.c=='#facc15'?'#111827':'#ffffff',26,100)}
  g.restore()}
+/* ---------- celebration animation ---------- */
+let FX=null;
+function fxStart(l){if(['৪','৬','আউট','গোল'].includes(l))FX={l,t:performance.now()}}
+function fxDraw(g,w,h){if(!FX)return;const t=(performance.now()-FX.t)/2600;if(t>=1){FX=null;return}
+ const u=Math.min(w,h)/720,l=FX.l,col=l=='৬'?'#f5c542':l=='৪'?'#2374e1':l=='আউট'?'#d9202f':'#2e9e5b',cx=w/2,cy=h*.4;
+ const inn=Math.min(t/.18,1),q=1+2.7*Math.pow(inn-1,3)+1.7*Math.pow(inn-1,2);
+ g.save();g.globalAlpha=t>.85?(1-t)/.15:1;
+ g.fillStyle=col;g.globalAlpha*=.25;g.fillRect(0,0,w,h);g.globalAlpha/=.25;
+ if(l=='আউট'){const hit=Math.max(0,t-.22);
+  g.fillStyle='#f3d9a4';for(let i=-1;i<=1;i++){g.save();g.translate(cx+i*55*u,cy+210*u);g.rotate(i*Math.min(hit*3,.6));g.fillRect(-9*u,-190*u,18*u,190*u);g.restore()}
+  for(const d of[-1,1]){g.save();g.translate(cx+d*(28+hit*520)*u,cy+(14-hit*600+hit*hit*900)*u);g.rotate(d*hit*14);g.fillRect(-30*u,-6*u,60*u,12*u);g.restore()}
+  const p=Math.min(t/.22,1);g.fillStyle='#d9202f';g.beginPath();g.arc(cx-(1-p)*w*.6,cy+110*u,24*u,0,7);g.fill()}
+ else{for(let i=0;i<70;i++){const a=i*2.4,v=(180+(i*47)%420)*u;g.fillStyle=['#f5c542','#fff','#e62117','#2e9e5b','#2374e1'][i%5];
+   g.save();g.translate(cx+Math.cos(a)*v*t*1.6,cy+Math.sin(a)*v*t*1.6+500*u*t*t);g.rotate(a+t*12);g.fillRect(-8*u,-4*u,16*u,8*u);g.restore()}
+  const bx=w*(-.05+1.15*Math.min(t/.7,1)),by=l=='৬'?h*.75-Math.sin(Math.min(t/.7,1)*2.6)*h*.7:h*.72;
+  for(let i=5;i>=0;i--){g.globalAlpha=(t>.85?(1-t)/.15:1)*(1-i/7);g.fillStyle=l=='গোল'?'#fff':'#d9202f';g.beginPath();g.arc(bx-i*30*u,by+(l=='৬'?i*16*u:0),(24-i*2)*u,0,7);g.fill()}
+  g.globalAlpha=t>.85?(1-t)/.15:1}
+ g.translate(cx,l=='আউট'?h*.2:cy);g.scale(q,q);if(l=='৬')g.rotate((1-inn)*-6);
+ g.textAlign='center';g.textBaseline='middle';g.lineJoin='round';g.lineWidth=14*u;g.strokeStyle='#071a33';g.fillStyle=col;
+ const word=(s,y,px)=>{g.font=`800 ${px*u}px sans-serif`;g.strokeText(s,0,y*u);g.fillStyle=y?'#fff':col;g.fillText(s,0,y*u)};
+ if(l=='৬'||l=='৪'){word(l,0,260);word(l=='৬'?'ছক্কা!':'চার!',170,100)}else word(l=='আউট'?'আউট!':'গোল!',0,180);
+ g.restore()}
 /* ---------- replay ---------- */
 let RR=[],rT,clip=null,rv=null,rLab='';
 function rMk(){const c=[],m=new MediaRecorder(new MediaStream(stream.getVideoTracks()),{videoBitsPerSecond:2000000});m.ondataavailable=e=>{if(e.data.size)c.push(e.data)};m.start();return{m,c}}
@@ -423,21 +448,23 @@ function rBtn(){const b=$('#rp');if(!b)return;b.textContent=rv?'✕ রিপ্
 function rEnd(){clearInterval(rT);RR.forEach(x=>{if(x.m.state!='inactive')x.m.stop()});RR=[];rPlayStop();clip=null;rBtn()}
 function rStart(){rEnd();if(!stream||!window.MediaRecorder)return;
  try{RR=[rMk()];rT=setInterval(()=>{if(RR.length>1){const o=RR.shift();if(o.m.state!='inactive')o.m.stop()}RR.push(rMk())},6000)}catch(e){RR=[]}}
-function rMark(lab){if(tab!='k')return;setTimeout(()=>{const o=RR[0];if(!o||o.m.state!='recording')return;
+function fxOver(){const c=document.createElement('canvas');c.id='fxo';c.style.cssText='position:fixed;inset:0;width:100%;height:100%;z-index:4;pointer-events:none';$('#fxo')?.remove();document.body.appendChild(c);c.width=innerWidth;c.height=innerHeight;const g=c.getContext('2d');(function f(){g.clearRect(0,0,c.width,c.height);fxDraw(g,c.width,c.height);if(FX&&c.isConnected)requestAnimationFrame(f);else c.remove()})()}
+function rMark(lab){fxStart(lab);if(tab!='k'){if(FX)fxOver();return}setTimeout(()=>{const o=RR[0];if(!o||o.m.state!='recording')return;
  o.m.addEventListener('dataavailable',()=>{clip=new Blob(o.c,{type:o.m.mimeType});rLab=lab;rBtn()},{once:true});o.m.requestData()},1500)}
 function rPlayStop(){if(!rv)return;rv.pause();URL.revokeObjectURL(rv.src);rv=null;rBtn()}
 function rPlay(){if(rv)return rPlayStop();if(!clip)return toast('আগে ৪, ৬, আউট বা ওয়াইড স্কোর দিন');
- rv=Object.assign(document.createElement('video'),{muted:true,playsInline:true,src:URL.createObjectURL(clip)});rv.onended=rPlayStop;rv.playbackRate=.75;rv.play().catch(rPlayStop);rBtn()}
+ rv=Object.assign(document.createElement('video'),{muted:true,playsInline:true,src:URL.createObjectURL(clip)});rv.onended=rPlayStop;rv.playbackRate=.75;fxStart(rLab);rv.play().catch(rPlayStop);rBtn()}
 async function camStart(){
  const c=$('#cam'),k=(a,t,b,v)=>`<button class='${a}' data-a='${b}' data-v='${v}'>${t}</button>`;
  if(!c.firstChild||c.dataset.sp!=SPORT){c.dataset.sp=SPORT;c.innerHTML=`<canvas id='cv'></canvas><div id='cm'></div><button id='bx' data-a='camx'>← ব্যাক</button><button id='rp' data-a='replay'>⏪ রিপ্লে</button><button id='dz' data-a='designs'>🎨 ডিজাইন</button><div id='cp'><div id='ct'><button data-a='camx'>✕</button><button data-a='flip'>🔄</button><button id='bs' data-a='bcsw'>📡 ভিউ</button><button id='gb' data-a='golive'>🌐 লাইভ</button><button id='rb' data-a='rec'>⏺ রেকর্ড</button></div><div id='cb' class='keys'>${camPad(k)}</div></div><button id='bh' data-a='bchandle' aria-label='স্কোর বাটন'>▲</button>`}
  cancelAnimationFrame(raf);
- if(stream)stream.getTracks().forEach(t=>t.stop());
+ if(stream){stream.getTracks().forEach(t=>t.stop());if(vid)vid.srcObject=null;await new Promise(r=>setTimeout(r,500))}
  vid=vid||Object.assign(document.createElement('video'),{muted:true,playsInline:true});
  const m=$('#cm');m.textContent='';stream=null;let er=navigator.mediaDevices?'':'অসুরক্ষিত পেজ';
- for(const a of (camAudio?[true,false]:[false])){try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:facing},audio:a});break}catch(e){er=(e&&e.name)||er}}
+ for(let n=0;n<3&&!stream;n++){if(n)await new Promise(r=>setTimeout(r,700));
+ for(const a of (camAudio?[true,false]:[false])){try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:facing},audio:a});break}catch(e){er=(e&&e.name)||er}}}
  if(tab!='k'){camStop();return}
- if(stream){vid.srcObject=stream;try{await vid.play()}catch(e){}rStart()}else m.textContent='ক্যামেরা চালু হয়নি ['+er+']। Claude-এর ভেতরের প্রিভিউতে ক্যামেরা ব্লক থাকে। ফাইলটি নিজের HTTPS লিংকে (যেমন GitHub Pages) বা অ্যাপে খুলুন, তখন ব্রাউজার অনুমতি চাইবে। স্কোরিং স্বাভাবিক কাজ করছে।';
+ if(stream){vid.srcObject=stream;try{await vid.play()}catch(e){}rStart()}else m.textContent='ক্যামেরা চালু হয়নি ['+er+']। ক্যামেরা ব্যবহার করছে এমন অন্য অ্যাপ (যেমন Ogh-র ক্যামেরা) বন্ধ করুন, ক্যামেরার অনুমতি দেখুন, তারপর 🔄 চাপুন। স্কোরিং স্বাভাবিক কাজ করছে।';
  try{if(navigator.wakeLock)await navigator.wakeLock.request('screen')}catch(e){}
  draw()}
 function camStop(){rEnd();stopLive();camAudio=true;const cc=$('#cam');if(cc)cc.classList.remove('bc');try{if(document.fullscreenElement)document.exitFullscreen()}catch(e){}cancelAnimationFrame(raf);if(mr&&mr.state=='recording')mr.stop();if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;if(vid)vid.srcObject=null}
@@ -447,7 +474,7 @@ function draw(){
  if(cv.width!=w||cv.height!=h){cv.width=w;cv.height=h}
  const g=cv.getContext('2d');
  const src=rv&&rv.videoWidth?rv:vid;if(src&&src.videoWidth)g.drawImage(src,0,0,w,h);else{g.fillStyle='#0e1a14';g.fillRect(0,0,w,h)}
- bar(g,w,h);if(rv){const u=Math.min(w,h)/720;g.fillStyle='#d9402f';const ry=th().bot&&SPORT!='f'?h-150*w/1280-70*u:h-70*u;g.fillRect(w-206*u,ry,190*u,54*u);g.fillStyle='#fff';g.font=`700 ${30*u}px sans-serif`;g.fillText('⏪ রিপ্লে',w-188*u,ry+38*u)}raf=requestAnimationFrame(draw)}
+ bar(g,w,h);if(rv){const u=Math.min(w,h)/720;g.fillStyle='#d9402f';const ry=th().bot&&SPORT!='f'?h-150*w/1280-70*u:h-70*u;g.fillRect(w-206*u,ry,190*u,54*u);g.fillStyle='#fff';g.font=`700 ${30*u}px sans-serif`;g.fillText('⏪ রিপ্লে',w-188*u,ry+38*u)}fxDraw(g,w,h);raf=requestAnimationFrame(draw)}
 const TH={classic:{n:'ক্লাসিক সবুজ',bg:'#10251a',pn:'#21392b',ac:'#e3c26b',tx:'#f1efe4',mu:'#93a89a'},
  royal:{n:'রয়্যাল নীল-সোনালি',bc:1,bot:1,a:'#1546b8',m:'#0b1a4a',b:'#f7c531',c:'#ffd21f',tb:'#101838',tc:'#101838',ac:'#ffd21f',pn:'#1546b8',bg:'#0b1a4a',tx:'#ffffff',mu:'#cbd5e1'},
  night:{n:'নাইট কালো-লাল',bc:1,bot:1,a:'#b3121f',m:'#111114',b:'#2a2a30',c:'#e11d2e',tb:'#ffffff',tc:'#ffffff',ac:'#e11d2e',pn:'#b3121f',bg:'#111114',tx:'#ffffff',mu:'#cbd5e1'},
@@ -654,4 +681,5 @@ if(location.hash=='#live'&&ONLINE)tab='l';
 fload();setInterval(()=>{const c=$('#fclk');if(c&&SPORT=='f')c.textContent=fclk()},1000);
 load();render();if(!LS('cricket_mode'))welcome();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+new MutationObserver(()=>{if(!$('#sh').classList.contains('o'))document.querySelectorAll('#sc video').forEach(v=>v.pause())}).observe($('#sh'),{attributes:true,attributeFilter:['class']});
 </script></body></html>
