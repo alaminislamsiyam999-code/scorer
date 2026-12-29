@@ -1,71 +1,44 @@
-⚽🏏 F&C Scorer
+# F&C Scorer 🏏⚽
 
-Football & Cricket Live Scoring Platform
+মোবাইলে ক্রিকেট ও ফুটবল খেলার স্কোর রাখার অ্যাপ। ক্যামেরার ছবির ওপর স্কোরবোর্ড দেখিয়ে Facebook বা YouTube-এ লাইভ করা যায়।
 
-F&C Scorer is a modern sports scoring and live broadcasting platform designed for Football and Cricket.
+## ফিচার
 
-🚀 Features
+- ক্রিকেট ও ফুটবল স্কোরিং, অটো-সেভ
+- বেসিক মোড (অফলাইন) ও অনলাইন মোড
+- ক্যামেরার ওপর লাইভ স্কোরবোর্ড ও ডিজাইন বদল
+- ৪, ৬, উইকেট ও গোলের অ্যানিমেশন
+- রিপ্লে ও ভিডিও রেকর্ড
+- অ্যাপের ভেতরে টিউটোরিয়াল ভিডিও
 
-- 🏏 Cricket Live Score
-- ⚽ Football Live Score
-- 📺 Live Broadcast Scoreboard
-- 🏆 IPL & ICC World Cup Inspired Designs
-- 📊 Live Match Statistics
-- 🎨 Customizable Scoreboard Overlays
-- 🔴 Real-Time Score Updates
-- 📱 Mobile & Desktop Support
+## ইনস্টল
 
-🏏 Cricket Scoreboard
+1. অ্যাপের লিংকটি Android ফোনের Chrome-এ খুলুন।
+2. মেনু থেকে **Add to Home screen** চাপুন।
+3. ক্যামেরা ও মাইকের অনুমতি দিন।
 
-- Runs, wickets and overs
-- Batsman and bowler statistics
-- Run Rate and Required Run Rate
-- Target and match status
-- Ball-by-ball updates
-- Professional TV-style lower-third scoreboard
+## লাইভ করার নিয়ম (Ogh দিয়ে)
 
-⚽ Football Scoreboard
+1. Facebook (`facebook.com/live/producer`) বা YouTube Studio থেকে **Server URL** ও **Stream key** কপি করুন।
+2. [Ogh](https://github.com/AOSSIE-Org/Ogh) অ্যাপে নতুন RTMP গন্তব্যে বসান।
+3. F&C Scorer-এ **ক্যামেরা লাইভ মোড → 📡 ভিউ** খুলুন।
+4. Ogh-তে **Screen → Microphone → Go Live** চাপুন।
+5. Facebook বা YouTube-এর পেজে **Go live** চাপুন, তারপর অ্যাপে ফিরে স্কোর দিন।
 
-- Live match scores
-- Match timer
-- Team logos
-- Goal notifications
-- Yellow and red cards
-- TV-style corner scoreboard
+বিস্তারিত: অ্যাপের **⚙ → ▶️ টিউটোরিয়াল ভিডিও**।
 
-🎨 Broadcast Designs
+> ⚠️ Stream key গোপন রাখুন। এই রিপোজিটরিতে কখনো আপলোড করবেন না।
 
-- IPL-inspired scoreboard
-- ICC World Cup-inspired scoreboard
-- Multiple cricket scoreboard themes
-- Professional football broadcast graphics
-- Customizable colors and layouts
+## ফাইল
 
-📱 Platform
+| ফাইল | কাজ |
+|---|---|
+| `index.html` | পুরো অ্যাপ |
+| `manifest.json` | হোম স্ক্রিনে ইনস্টলের তথ্য |
+| `sw.js` | অফলাইন সাপোর্ট |
+| `icon-192.png`, `icon-512.png` | অ্যাপ আইকন |
+| `tutorial.mp4` | টিউটোরিয়াল ভিডিও |
 
-- Android
-- iOS
-- Desktop
-- Web Browser
+## নিজের হোস্টিং
 
-🎯 Project Vision
-
-Our goal is to provide a complete Football and Cricket live scoring and broadcasting experience with professional television-style graphics.
-
-👨‍💻 Developer
-
-Name: Al Amin Siyam
-
-Project: F&C Scorer
-
-Email: alaminislamsiyam999@gmail.com
-
-📌 Development Status
-
-Currently in Development 🚧
-
----
-
-F&C Scorer – Every Match, Every Moment! ⚽🏏
-
-© 2026 F&C Scorer. All Rights Reserved.
+সব ফাইল একই ফোল্ডারে রেখে যেকোনো HTTPS হোস্টিংয়ে (যেমন GitHub Pages) আপলোড করুন।
