@@ -682,4 +682,41 @@ fload();setInterval(()=>{const c=$('#fclk');if(c&&SPORT=='f')c.textContent=fclk(
 load();render();if(!LS('cricket_mode'))welcome();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 new MutationObserver(()=>{if(!$('#sh').classList.contains('o'))document.querySelectorAll('#sc video').forEach(v=>v.pause())}).observe($('#sh'),{attributes:true,attributeFilter:['class']});
+/* ---------- two phone mode (Firebase Realtime Database) ---------- */
+const DB=window.SYNC_DB||'https://fc-scorer-default-rtdb.asia-southeast1.firebasedatabase.app';
+const ME=Math.random().toString(36).slice(2,9);
+let room='',es=null,sent='',ready=false,busy=false,fxOut=null,fxSeen=null,online2=false;
+const snap=()=>JSON.stringify({sp:SPORT,s:S,f:F,h:H.slice(-10)});
+const roomUrl=()=>DB+'/rooms/'+room+'.json';
+const markOrig=rMark;
+let applying=false;
+rMark=function(l){if(room&&!applying)fxOut={l,i:ME+Date.now()};markOrig(l)};
+async function push(){if(!room||!ready||busy)return;const d=snap(),fx=fxOut;if(d===sent&&!fx)return;busy=true;
+ try{const r=await fetch(roomUrl(),{method:'PUT',body:JSON.stringify({d,fx:fx||null,from:ME,at:Date.now()})});if(!r.ok)throw 0;sent=d;if(fxOut===fx)fxOut=null;mark2(true)}catch(e){mark2(false)}busy=false}
+function apply(v){if(!v||!v.d)return;const first=!ready;ready=true;
+ const fx=v.fx;if(v.from===ME){sent=v.d;return}
+ if(!first&&(snap()!==sent||fxOut))return push(); /* unsent local scoring wins */
+ const o=JSON.parse(v.d);const sportChanged=o.sp!==SPORT;if(sportChanged)setSport(o.sp);
+ const forced=()=>{if(lock&&$('#sh').classList.contains('o'))closeSh()};
+ forced();S=o.s;F=o.f;H=o.h||[];save();fsave();sent=snap();render();if(tab=='k')forced(); /* the camera phone leaves player choice to the scorer */
+ if(fx&&fx.i!==fxSeen){fxSeen=fx.i;if(!first){applying=true;rMark(fx.l);applying=false}}}
+function mark2(ok){online2=ok;const b=$('#sync');if(!b)return;b.style.display=room?'block':'none';b.textContent=(ok?'🟢':'🔴')+' দুই ফোন: '+room}
+function syncStop(){if(es)es.close();es=null;room='';ready=false;sent='';fxOut=null;try{sessionStorage.removeItem('room2')}catch(e){}mark2(false)}
+function syncStart(code,host){syncStop();room=code;ready=host;try{sessionStorage.setItem('room2',code)}catch(e){}mark2(false);
+ es=new EventSource(roomUrl());
+ es.addEventListener('put',e=>{const m=JSON.parse(e.data);mark2(true);if(m.path!=='/')return;
+  if(!m.data){if(!ready){syncStop();toast('এই কোডে কোনো ম্যাচ পাওয়া যায়নি')}return}apply(m.data)});
+ es.onerror=()=>mark2(false);es.onopen=()=>mark2(true)}
+setInterval(push,500);
+function syncSheet(){const code=room?`<p style='font-size:34px;text-align:center;letter-spacing:4px;margin:8px 0'><b>${room}</b></p><p>এই কোডটা শুধু আপনার স্কোরারকে দিন।</p><button class='go' id='s2x'>সংযোগ বন্ধ করুন</button>`
+ :`<button class='go' id='s2h'>এই ফোনে নতুন কোড বানান</button><p style='margin-top:14px'>অথবা অন্য ফোনের ৮ সংখ্যার কোড লিখুন। যোগ দিলে এই ফোনের ম্যাচের জায়গায় ওই ম্যাচ আসবে।</p><input id='s2c' inputmode='numeric' maxlength='8' placeholder='কোড'><button class='go' id='s2j'>ম্যাচে যোগ দিন</button>`;
+ sheet('📱📱 দুই ফোন মোড',code+`<button class='go' data-a='close'>ঠিক আছে</button>`);
+ const on=(id,f)=>{const b=$(id);if(b)b.onclick=f};
+ on('#s2h',()=>{const n=crypto.getRandomValues(new Uint32Array(1))[0];syncStart(String(10000000+n%90000000),true);syncSheet()});
+ on('#s2j',()=>{const c=$('#s2c').value.trim();if(!/^[0-9]{8}$/.test(c))return toast('৮ সংখ্যার কোড দিন');syncStart(c,false);closeSh();toast('যুক্ত হচ্ছে…')});
+ on('#s2x',()=>{syncStop();syncSheet()})}
+const drOrig=openDr;
+openDr=function(){drOrig();const b=document.createElement('button');b.textContent='📱📱 দুই ফোন মোড';b.style.cssText='display:block;width:100%;margin:8px 0;padding:14px;border-radius:12px';b.onclick=()=>{closeDr();syncSheet()};$('#dp').querySelector('h3').after(b)};
+{const b=document.createElement('button');b.id='sync';b.style.cssText='display:none;position:fixed;z-index:4;left:50%;transform:translateX(-50%);top:calc(96px + env(safe-area-inset-top,0px));padding:4px 10px;border-radius:14px;border:0;background:rgba(0,0,0,.65);color:#fff;font-size:11px;white-space:nowrap';b.onclick=syncSheet;document.body.appendChild(b)}
+try{const c=sessionStorage.getItem('room2');if(c)syncStart(c,false)}catch(e){}
 </script></body></html>
